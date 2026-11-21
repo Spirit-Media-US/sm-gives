@@ -1,81 +1,351 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import { sanityClient, urlFor } from '../lib/sanity.ts';
+import MailtoLink from "../components/MailtoLink.astro";
+import Layout from "../layouts/Layout.astro";
+import { sanityClient, urlFor } from "../lib/sanity.ts";
 
 // Fallback data — used if Sanity is unreachable at build time
 const fallbackPrograms = [
-	{ title: 'Sending Volunteers', description: '100% of every dollar given supports sending volunteers to the nations. Currently, we are sending volunteers to India, Myanmar, Nepal, Nigeria, Prague and Uganda. With your support we can send more.', link: 'https://givebutter.com/SendingFund', image: 'https://cdn.sanity.io/images/6iqqd83h/production/21bb784f2eaf4ddb86606ac6a358ba8f0cad4660-800x303.jpg' },
-	{ title: 'Prayer Room', description: 'Join generous partners in establishing the first ever International House of Prayer for all Nations in the Raleigh, Durham, Chapel Hill area of North Carolina.', link: 'https://givebutter.com/prayrdu', image: 'https://cdn.sanity.io/images/6iqqd83h/production/a81910edfd18eb3d181fcfe0e739fcd7898dd663-1024x341.png' },
-	{ title: 'Kevin White International', description: "Join generous partners in underwriting the cost of life giving resources and extending the reach of God's ministry through Kevin around the world. Thank you!", link: 'https://givebutter.com/KWI', image: 'https://cdn.sanity.io/images/6iqqd83h/production/39ae911cfc920d0a8b754325c4d636f61522b05e-1024x383.png' },
-	{ title: 'Gift of Courage', description: "Join generous partners in sharing courage with families fighting cancer. Together, let's empower them with victory over cancer.", link: 'https://givebutter.com/givecourage', image: 'https://cdn.sanity.io/images/6iqqd83h/production/2db3a74e6cde18261b52a15b6c54210f7024af7d-1024x341.png' },
-	{ title: 'Deaf Biblical Ministries', description: "Join generous partners in sponsoring 13 deaf students at Deaf Biblical Ministries in Nagaland, India. Together, let's empower them with education, care, and dignity.", link: 'https://givebutter.com/DeafBiblicalMinistry', image: 'https://cdn.sanity.io/images/6iqqd83h/production/9b2396ff3d441610b7cd3fd096f0f280adf4e2d5-1024x387.webp' },
+	{
+		title: "Sending Volunteers",
+		description:
+			"100% of every dollar given supports sending volunteers to the nations. Currently, we are sending volunteers to India, Myanmar, Nepal, Nigeria, Prague and Uganda. With your support we can send more.",
+		link: "https://givebutter.com/SendingFund",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/21bb784f2eaf4ddb86606ac6a358ba8f0cad4660-800x303.jpg",
+	},
+	{
+		title: "Prayer Room",
+		description:
+			"Join generous partners in establishing the first ever International House of Prayer for all Nations in the Raleigh, Durham, Chapel Hill area of North Carolina.",
+		link: "https://givebutter.com/prayrdu",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/a81910edfd18eb3d181fcfe0e739fcd7898dd663-1024x341.png",
+	},
+	{
+		title: "Kevin White International",
+		description:
+			"Join generous partners in underwriting the cost of life giving resources and extending the reach of God's ministry through Kevin around the world. Thank you!",
+		link: "https://givebutter.com/KWI",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/39ae911cfc920d0a8b754325c4d636f61522b05e-1024x383.png",
+	},
+	{
+		title: "Gift of Courage",
+		description:
+			"Join generous partners in sharing courage with families fighting cancer. Together, let's empower them with victory over cancer.",
+		link: "https://givebutter.com/givecourage",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/2db3a74e6cde18261b52a15b6c54210f7024af7d-1024x341.png",
+	},
+	{
+		title: "Deaf Biblical Ministries",
+		description:
+			"Join generous partners in sponsoring 13 deaf students at Deaf Biblical Ministries in Nagaland, India. Together, let's empower them with education, care, and dignity.",
+		link: "https://givebutter.com/DeafBiblicalMinistry",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/9b2396ff3d441610b7cd3fd096f0f280adf4e2d5-1024x387.webp",
+	},
 ];
 const fallbackValues = [
-	{ word: 'Hope', image: 'https://cdn.sanity.io/images/6iqqd83h/production/78fe83d44fd9be78de44bbbed296dac13a695933-1024x341.jpg' },
-	{ word: 'Love', image: 'https://cdn.sanity.io/images/6iqqd83h/production/66503dc54fb420f6bcad0e052cccc93dfe4f5b0b-791x1024.jpg' },
-	{ word: 'Courage', image: 'https://cdn.sanity.io/images/6iqqd83h/production/63852620e1f766ad133c39e2965ffe99e454f6c7-1024x576.jpg' },
-	{ word: 'Compassion', image: 'https://cdn.sanity.io/images/6iqqd83h/production/ffa94afb91cb624dc6ea68320f315cde2ba03160-1024x683.jpg' },
-	{ word: 'Comfort', image: 'https://cdn.sanity.io/images/6iqqd83h/production/59006c204e29c67aa4138deb445138c8ea80d160-683x1024.jpg' },
-	{ word: 'Salvation', image: 'https://cdn.sanity.io/images/6iqqd83h/production/49dacef292712f9564a495490e30df54d8c3898b-540x360.jpg' },
-	{ word: 'Healing', image: 'https://cdn.sanity.io/images/6iqqd83h/production/76454dde4a7cb859f1031255a69476395c8cba61-1000x528.jpg' },
-	{ word: 'Deliverance', image: 'https://cdn.sanity.io/images/6iqqd83h/production/e729451f90da47d2ceb96270c6f064ba11c4cb80-275x183.jpg' },
-	{ word: 'Restoration', image: 'https://cdn.sanity.io/images/6iqqd83h/production/41833ddcfa23fe2c0d38a882c98efd8f9b2a0a8e-1024x691.jpg' },
-	{ word: 'Wisdom', image: 'https://cdn.sanity.io/images/6iqqd83h/production/57c9b89f458b75ba105326abf59b5169ff40d516-1024x576.jpg' },
-	{ word: 'Leadership', image: 'https://cdn.sanity.io/images/6iqqd83h/production/c0ca374c626574e74c57a410d32157594b072d64-800x533.jpg' },
-	{ word: 'Faith', image: 'https://cdn.sanity.io/images/6iqqd83h/production/839926c34f56789f0e1aab8eb80e9125b6c77008-800x534.webp' },
+	{
+		word: "Hope",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/78fe83d44fd9be78de44bbbed296dac13a695933-1024x341.jpg",
+	},
+	{
+		word: "Love",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/66503dc54fb420f6bcad0e052cccc93dfe4f5b0b-791x1024.jpg",
+	},
+	{
+		word: "Courage",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/63852620e1f766ad133c39e2965ffe99e454f6c7-1024x576.jpg",
+	},
+	{
+		word: "Compassion",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/ffa94afb91cb624dc6ea68320f315cde2ba03160-1024x683.jpg",
+	},
+	{
+		word: "Comfort",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/59006c204e29c67aa4138deb445138c8ea80d160-683x1024.jpg",
+	},
+	{
+		word: "Salvation",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/49dacef292712f9564a495490e30df54d8c3898b-540x360.jpg",
+	},
+	{
+		word: "Healing",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/76454dde4a7cb859f1031255a69476395c8cba61-1000x528.jpg",
+	},
+	{
+		word: "Deliverance",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/e729451f90da47d2ceb96270c6f064ba11c4cb80-275x183.jpg",
+	},
+	{
+		word: "Restoration",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/41833ddcfa23fe2c0d38a882c98efd8f9b2a0a8e-1024x691.jpg",
+	},
+	{
+		word: "Wisdom",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/57c9b89f458b75ba105326abf59b5169ff40d516-1024x576.jpg",
+	},
+	{
+		word: "Leadership",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/c0ca374c626574e74c57a410d32157594b072d64-800x533.jpg",
+	},
+	{
+		word: "Faith",
+		image:
+			"https://cdn.sanity.io/images/6iqqd83h/production/839926c34f56789f0e1aab8eb80e9125b6c77008-800x534.webp",
+	},
 ];
 
 // Fetch from Sanity
 const [rawPrograms, rawValues] = await Promise.all([
-	sanityClient.fetch(`*[_type == "program"] | order(order asc) { title, description, link, "image": image.asset->url }`),
-	sanityClient.fetch(`*[_type == "orgValue"] | order(order asc) { word, "image": image.asset->url }`),
+	sanityClient.fetch(
+		`*[_type == "program"] | order(order asc) { title, description, link, "image": image.asset->url }`,
+	),
+	sanityClient.fetch(
+		`*[_type == "orgValue"] | order(order asc) { word, "image": image.asset->url }`,
+	),
 ]);
 
 // Apply Sanity CDN params for WebP + responsive sizing (savings ~1,400 KiB per Lighthouse)
 const withImgParams = (url: string, w = 800) => {
-	if (!url) return '';
-	if (url.includes('cdn.sanity.io') && !url.includes('?')) {
+	if (!url) return "";
+	if (url.includes("cdn.sanity.io") && !url.includes("?")) {
 		return `${url}?w=${w}&fm=webp&q=80`;
 	}
 	return url;
 };
 
-const programs = (rawPrograms?.length ? rawPrograms : fallbackPrograms).map((p: any) => {
-	const rawImage = p.image || fallbackPrograms.find((f: any) => f.title === p.title)?.image || '';
-	return {
-		...p,
-		image: withImgParams(rawImage, 800),
-		imageSrcset: rawImage && rawImage.includes('cdn.sanity.io')
-			? `${rawImage}?w=480&fm=webp&q=75 480w, ${rawImage}?w=800&fm=webp&q=80 800w, ${rawImage}?w=1024&fm=webp&q=80 1024w`
-			: '',
-	};
-});
-const values = (rawValues?.length ? rawValues : fallbackValues).map((v: any) => ({
-	...v,
-	image: withImgParams(v.image, 400),
-}));
+const programs = (rawPrograms?.length ? rawPrograms : fallbackPrograms).map(
+	(p: any) => {
+		const rawImage =
+			p.image ||
+			fallbackPrograms.find((f: any) => f.title === p.title)?.image ||
+			"";
+		return {
+			...p,
+			image: withImgParams(rawImage, 800),
+			imageSrcset:
+				rawImage && rawImage.includes("cdn.sanity.io")
+					? `${rawImage}?w=480&fm=webp&q=75 480w, ${rawImage}?w=800&fm=webp&q=80 800w, ${rawImage}?w=1024&fm=webp&q=80 1024w`
+					: "",
+		};
+	},
+);
+const values = (rawValues?.length ? rawValues : fallbackValues).map(
+	(v: any) => ({
+		...v,
+		image: withImgParams(v.image, 400),
+	}),
+);
 
 const countries = [
-	'Afghanistan','Albania','Algeria','Andorra','Angola','Antigua and Barbuda','Argentina','Armenia','Australia','Austria',
-	'Azerbaijan','Bahamas','Bahrain','Bangladesh','Barbados','Belarus','Belgium','Belize','Benin','Bhutan',
-	'Bolivia','Bosnia and Herzegovina','Botswana','Brazil','Brunei','Bulgaria','Burkina Faso','Burundi','Cabo Verde','Cambodia',
-	'Cameroon','Canada','Central African Republic','Chad','Chile','China','Colombia','Comoros','Congo','Costa Rica',
-	'Croatia','Cuba','Cyprus','Czech Republic','Denmark','Djibouti','Dominica','Dominican Republic','Ecuador','Egypt',
-	'El Salvador','Equatorial Guinea','Eritrea','Estonia','Eswatini','Ethiopia','Fiji','Finland','France','Gabon',
-	'Gambia','Georgia','Germany','Ghana','Greece','Grenada','Guatemala','Guinea','Guinea-Bissau','Guyana',
-	'Haiti','Honduras','Hungary','Iceland','India','Indonesia','Iran','Iraq','Ireland','Israel',
-	'Italy','Jamaica','Japan','Jordan','Kazakhstan','Kenya','Kiribati','Kuwait','Kyrgyzstan','Laos',
-	'Latvia','Lebanon','Lesotho','Liberia','Libya','Liechtenstein','Lithuania','Luxembourg','Madagascar','Malawi',
-	'Malaysia','Maldives','Mali','Malta','Marshall Islands','Mauritania','Mauritius','Mexico','Micronesia','Moldova',
-	'Monaco','Mongolia','Montenegro','Morocco','Mozambique','Myanmar','Namibia','Nauru','Nepal','Netherlands',
-	'New Zealand','Nicaragua','Niger','Nigeria','North Korea','North Macedonia','Norway','Oman','Pakistan','Palau',
-	'Palestine','Panama','Papua New Guinea','Paraguay','Peru','Philippines','Poland','Portugal','Qatar','Romania',
-	'Russia','Rwanda','Saint Kitts and Nevis','Saint Lucia','Saint Vincent and the Grenadines','Samoa','San Marino',
-	'Sao Tome and Principe','Saudi Arabia','Senegal','Serbia','Seychelles','Sierra Leone','Singapore','Slovakia','Slovenia',
-	'Solomon Islands','Somalia','South Africa','South Korea','South Sudan','Spain','Sri Lanka','Sudan','Suriname','Sweden',
-	'Switzerland','Syria','Taiwan','Tajikistan','Tanzania','Thailand','Timor-Leste','Togo','Tonga','Trinidad and Tobago',
-	'Tunisia','Turkey','Turkmenistan','Tuvalu','Uganda','Ukraine','United Arab Emirates','United Kingdom','United States',
-	'Uruguay','Uzbekistan','Vanuatu','Vatican City','Venezuela','Vietnam','Yemen','Zambia','Zimbabwe',
+	"Afghanistan",
+	"Albania",
+	"Algeria",
+	"Andorra",
+	"Angola",
+	"Antigua and Barbuda",
+	"Argentina",
+	"Armenia",
+	"Australia",
+	"Austria",
+	"Azerbaijan",
+	"Bahamas",
+	"Bahrain",
+	"Bangladesh",
+	"Barbados",
+	"Belarus",
+	"Belgium",
+	"Belize",
+	"Benin",
+	"Bhutan",
+	"Bolivia",
+	"Bosnia and Herzegovina",
+	"Botswana",
+	"Brazil",
+	"Brunei",
+	"Bulgaria",
+	"Burkina Faso",
+	"Burundi",
+	"Cabo Verde",
+	"Cambodia",
+	"Cameroon",
+	"Canada",
+	"Central African Republic",
+	"Chad",
+	"Chile",
+	"China",
+	"Colombia",
+	"Comoros",
+	"Congo",
+	"Costa Rica",
+	"Croatia",
+	"Cuba",
+	"Cyprus",
+	"Czech Republic",
+	"Denmark",
+	"Djibouti",
+	"Dominica",
+	"Dominican Republic",
+	"Ecuador",
+	"Egypt",
+	"El Salvador",
+	"Equatorial Guinea",
+	"Eritrea",
+	"Estonia",
+	"Eswatini",
+	"Ethiopia",
+	"Fiji",
+	"Finland",
+	"France",
+	"Gabon",
+	"Gambia",
+	"Georgia",
+	"Germany",
+	"Ghana",
+	"Greece",
+	"Grenada",
+	"Guatemala",
+	"Guinea",
+	"Guinea-Bissau",
+	"Guyana",
+	"Haiti",
+	"Honduras",
+	"Hungary",
+	"Iceland",
+	"India",
+	"Indonesia",
+	"Iran",
+	"Iraq",
+	"Ireland",
+	"Israel",
+	"Italy",
+	"Jamaica",
+	"Japan",
+	"Jordan",
+	"Kazakhstan",
+	"Kenya",
+	"Kiribati",
+	"Kuwait",
+	"Kyrgyzstan",
+	"Laos",
+	"Latvia",
+	"Lebanon",
+	"Lesotho",
+	"Liberia",
+	"Libya",
+	"Liechtenstein",
+	"Lithuania",
+	"Luxembourg",
+	"Madagascar",
+	"Malawi",
+	"Malaysia",
+	"Maldives",
+	"Mali",
+	"Malta",
+	"Marshall Islands",
+	"Mauritania",
+	"Mauritius",
+	"Mexico",
+	"Micronesia",
+	"Moldova",
+	"Monaco",
+	"Mongolia",
+	"Montenegro",
+	"Morocco",
+	"Mozambique",
+	"Myanmar",
+	"Namibia",
+	"Nauru",
+	"Nepal",
+	"Netherlands",
+	"New Zealand",
+	"Nicaragua",
+	"Niger",
+	"Nigeria",
+	"North Korea",
+	"North Macedonia",
+	"Norway",
+	"Oman",
+	"Pakistan",
+	"Palau",
+	"Palestine",
+	"Panama",
+	"Papua New Guinea",
+	"Paraguay",
+	"Peru",
+	"Philippines",
+	"Poland",
+	"Portugal",
+	"Qatar",
+	"Romania",
+	"Russia",
+	"Rwanda",
+	"Saint Kitts and Nevis",
+	"Saint Lucia",
+	"Saint Vincent and the Grenadines",
+	"Samoa",
+	"San Marino",
+	"Sao Tome and Principe",
+	"Saudi Arabia",
+	"Senegal",
+	"Serbia",
+	"Seychelles",
+	"Sierra Leone",
+	"Singapore",
+	"Slovakia",
+	"Slovenia",
+	"Solomon Islands",
+	"Somalia",
+	"South Africa",
+	"South Korea",
+	"South Sudan",
+	"Spain",
+	"Sri Lanka",
+	"Sudan",
+	"Suriname",
+	"Sweden",
+	"Switzerland",
+	"Syria",
+	"Taiwan",
+	"Tajikistan",
+	"Tanzania",
+	"Thailand",
+	"Timor-Leste",
+	"Togo",
+	"Tonga",
+	"Trinidad and Tobago",
+	"Tunisia",
+	"Turkey",
+	"Turkmenistan",
+	"Tuvalu",
+	"Uganda",
+	"Ukraine",
+	"United Arab Emirates",
+	"United Kingdom",
+	"United States",
+	"Uruguay",
+	"Uzbekistan",
+	"Vanuatu",
+	"Vatican City",
+	"Venezuela",
+	"Vietnam",
+	"Yemen",
+	"Zambia",
+	"Zimbabwe",
 ];
 ---
 
@@ -113,7 +383,6 @@ const countries = [
 				"addressCountry": "US"
 			},
 			"telephone": "+1-888-800-3744",
-			"email": "office@smgives.org",
 			"nonprofitStatus": "Nonprofit501c3",
 			"logo": {
 				"@type": "ImageObject",
@@ -283,7 +552,7 @@ const countries = [
 					<p class="font-accent text-off-white/80" style="font-size: clamp(16px, 2vw, 20px); line-height: 1.7;">
 						We empower generous donors to share life giving resources with high need populations.
 					</p>
-					<a href="mailto:info@smgives.org" class="inline-block mt-6 text-off-white underline font-accent hover:text-white transition-colors" style="font-size: clamp(14px, 1.8vw, 18px);">For more information contact us</a>
+					<MailtoLink email="info@smgives.org" class="inline-block mt-6 text-off-white underline font-accent hover:text-white transition-colors" style="font-size: clamp(14px, 1.8vw, 18px);">For more information contact us</MailtoLink>
 				</div>
 			</div>
 		</section>
