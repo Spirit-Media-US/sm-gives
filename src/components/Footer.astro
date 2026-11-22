@@ -1,4 +1,6 @@
 ---
+import MailtoLink from "./MailtoLink.astro";
+
 const year = new Date().getFullYear();
 ---
 
@@ -17,9 +19,9 @@ const year = new Date().getFullYear();
 					<a href="tel:+18888003744" class="hover:text-white transition-colors">(888) 800-3744</a>
 				</address>
 				<h3 class="mt-4">
-					<a href="mailto:office@smgives.org" class="font-accent text-off-white underline hover:text-white transition-colors" style="font-size: 20px; font-weight: 400;">
+					<MailtoLink email="office@smgives.org" class="font-accent text-off-white underline hover:text-white transition-colors" style="font-size: 20px; font-weight: 400;">
 						Contact Us
-					</a>
+					</MailtoLink>
 				</h3>
 			</div>
 

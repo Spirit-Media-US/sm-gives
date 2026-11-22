@@ -1,18 +1,46 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import { sanityClient } from '../lib/sanity.ts';
+import MailtoLink from "../components/MailtoLink.astro";
+import Layout from "../layouts/Layout.astro";
+import { sanityClient } from "../lib/sanity.ts";
 
 // Fallback data — used if Sanity is unreachable at build time
 const fallbackCampaigns = [
-	{ title: 'Sending Volunteers', description: '100% of every dollar given supports sending volunteers to the nations. Currently, we are sending volunteers to India, Myanmar, Nepal, Nigeria, Prague and Uganda.', link: 'https://givebutter.com/SendingFund' },
-	{ title: 'Prayer Room', description: 'Join generous partners in establishing the first ever International House of Prayer for all Nations in the Raleigh, Durham, Chapel Hill area of North Carolina.', link: 'https://givebutter.com/prayrdu' },
-	{ title: 'Kevin White International', description: "Join generous partners in underwriting the cost of life giving resources and extending the reach of God's ministry through Kevin around the world.", link: 'https://givebutter.com/KWI' },
-	{ title: 'Gift of Courage', description: "Join generous partners in sharing courage with families fighting cancer. Together, let's empower them with victory over cancer.", link: 'https://givebutter.com/givecourage' },
-	{ title: 'Deaf Biblical Ministries', description: "Join generous partners in sponsoring 13 deaf students at Deaf Biblical Ministries in Nagaland, India. Together, let's empower them with education, care, and dignity.", link: 'https://givebutter.com/DeafBiblicalMinistry' },
+	{
+		title: "Sending Volunteers",
+		description:
+			"100% of every dollar given supports sending volunteers to the nations. Currently, we are sending volunteers to India, Myanmar, Nepal, Nigeria, Prague and Uganda.",
+		link: "https://givebutter.com/SendingFund",
+	},
+	{
+		title: "Prayer Room",
+		description:
+			"Join generous partners in establishing the first ever International House of Prayer for all Nations in the Raleigh, Durham, Chapel Hill area of North Carolina.",
+		link: "https://givebutter.com/prayrdu",
+	},
+	{
+		title: "Kevin White International",
+		description:
+			"Join generous partners in underwriting the cost of life giving resources and extending the reach of God's ministry through Kevin around the world.",
+		link: "https://givebutter.com/KWI",
+	},
+	{
+		title: "Gift of Courage",
+		description:
+			"Join generous partners in sharing courage with families fighting cancer. Together, let's empower them with victory over cancer.",
+		link: "https://givebutter.com/givecourage",
+	},
+	{
+		title: "Deaf Biblical Ministries",
+		description:
+			"Join generous partners in sponsoring 13 deaf students at Deaf Biblical Ministries in Nagaland, India. Together, let's empower them with education, care, and dignity.",
+		link: "https://givebutter.com/DeafBiblicalMinistry",
+	},
 ];
 
 // Fetch from Sanity
-const rawCampaigns = await sanityClient.fetch(`*[_type == "campaign"] | order(order asc) { title, description, link }`);
+const rawCampaigns = await sanityClient.fetch(
+	`*[_type == "campaign"] | order(order asc) { title, description, link }`,
+);
 const campaigns = rawCampaigns?.length ? rawCampaigns : fallbackCampaigns;
 ---
 
@@ -119,7 +147,7 @@ const campaigns = rawCampaigns?.length ? rawCampaigns : fallbackCampaigns;
 				<p class="font-body text-off-white/90 mb-6" style="font-size: clamp(16px, 2vw, 20px); line-height: 1.7;">
 					Have questions about giving? We'd love to hear from you.
 				</p>
-				<a href="mailto:office@smgives.org" class="btn-primary" style="background: #fff; color: #c2000e;">Contact Us</a>
+				<MailtoLink email="office@smgives.org" class="btn-primary" style="background: #fff; color: #c2000e;">Contact Us</MailtoLink>
 			</div>
 		</section>
 

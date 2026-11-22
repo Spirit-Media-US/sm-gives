@@ -1,5 +1,6 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import MailtoLink from "../components/MailtoLink.astro";
+import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout
@@ -27,7 +28,6 @@ import Layout from '../layouts/Layout.astro';
 					"addressCountry": "US"
 				},
 				"telephone": "+1-888-800-3744",
-				"email": "office@smgives.org",
 				"nonprofitStatus": "Nonprofit501c3",
 				"logo": {
 					"@type": "ImageObject",
@@ -150,7 +150,7 @@ import Layout from '../layouts/Layout.astro';
 				</p>
 				<div class="flex flex-col sm:flex-row gap-4 justify-center">
 					<a href="/give" class="btn-primary" style="background: #fff; color: #c2000e;">Give Now</a>
-					<a href="mailto:office@smgives.org" class="btn-primary" style="background: transparent; border: 2px solid #fff; color: #fff;">Contact Us</a>
+					<MailtoLink email="office@smgives.org" class="btn-primary" style="background: transparent; border: 2px solid #fff; color: #fff;">Contact Us</MailtoLink>
 				</div>
 			</div>
 		</section>
