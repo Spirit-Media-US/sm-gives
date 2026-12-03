@@ -1,0 +1,401 @@
+---
+// Donation form + embedded Stripe Checkout — ported from the FHB DonationForm
+// (srv/sites/FHB/src/components/donations/DonationForm.astro) so SM Gives uses the
+// SAME donations pipeline (tools-api /api/donations/checkout) and the SAME Spirit
+// Media Charities Stripe account (pk below = acct_1MX6GXIZWVjKTV59, the account
+// behind the pipeline's spirit-media-charities entity).
+// `campaign` must be a slug registered in pipelines/donations/campaigns.json under
+// entity spirit-media-charities, or checkout returns 400 "Unknown campaign".
+interface Props {
+	campaign: string;
+	recipient: string; // short name shown in the fee line + thank-you, e.g. "WIBL"
+}
+const { campaign, recipient } = Astro.props;
+---
+
+<div id="donation-form-root" class="donation-form" data-campaign={campaign} data-recipient={recipient} style="background-color: var(--color-surface); border: 1px solid var(--color-outline-variant); border-radius: 16px; padding: 28px;">
+
+	<!-- STEP 1: frequency + amount — the only thing the donor fills in here -->
+	<div id="donation-step-form">
+		<!-- Monthly / One-time toggle. Monthly is the default; donors can switch
+		     to a one-time gift if they prefer. -->
+		<div class="flex gap-2 mb-5">
+			<button type="button" data-frequency="recurring" data-active="true"
+				class="frequency-btn flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors"
+				style="font-family: var(--font-sans);">
+				Monthly
+			</button>
+			<button type="button" data-frequency="one_time"
+				class="frequency-btn flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors"
+				style="font-family: var(--font-sans);">
+				One-time
+			</button>
+		</div>
+
+		<!-- Suggested amounts — plain dollar gifts (Kevin 2026-10-13: not about # of Bibles). -->
+		<div class="grid grid-cols-3 gap-2 mb-3">
+			<button type="button" data-amount="25" class="amount-btn px-3 py-3 rounded-lg text-base font-semibold transition-colors leading-tight" style="font-family: var(--font-sans);">$25</button>
+			<button type="button" data-amount="50" class="amount-btn px-3 py-3 rounded-lg text-base font-semibold transition-colors leading-tight" style="font-family: var(--font-sans);">$50</button>
+			<button type="button" data-amount="100" class="amount-btn px-3 py-3 rounded-lg text-base font-semibold transition-colors leading-tight" style="font-family: var(--font-sans);">$100</button>
+			<button type="button" data-amount="250" class="amount-btn px-3 py-3 rounded-lg text-base font-semibold transition-colors leading-tight" style="font-family: var(--font-sans);">$250</button>
+			<button type="button" data-amount="1000" class="amount-btn px-3 py-3 rounded-lg text-base font-semibold transition-colors leading-tight" style="font-family: var(--font-sans);">$1,000</button>
+			<button type="button" data-amount="custom" class="amount-btn px-3 py-3 rounded-lg text-base font-semibold transition-colors leading-tight" style="font-family: var(--font-sans);">Custom</button>
+		</div>
+
+		<!-- Custom amount input -->
+		<div id="custom-amount-row" style="display: none;" class="mb-3">
+			<label class="block text-sm mb-1" style="color: var(--color-muted); font-family: var(--font-sans);">Custom amount (USD)</label>
+			<div class="relative">
+				<span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--color-muted); font-family: var(--font-sans);">$</span>
+				<input type="number" id="custom-amount-input" min="1" max="10000" step="1" placeholder="0"
+					class="w-full pl-7 pr-4 py-3 rounded-lg border text-base"
+					style="border-color: var(--color-outline-variant); background-color: var(--color-surface-low); color: var(--color-ink); font-family: var(--font-sans);" />
+			</div>
+		</div>
+
+		<!-- Cover-fees (default ON — donor sees impact and can opt out) -->
+		<div class="mb-4">
+			<label class="flex items-start gap-2 cursor-pointer">
+				<input type="checkbox" id="donor-cover-fees" checked class="mt-1" />
+				<span class="text-sm" style="color: var(--color-muted); font-family: var(--font-sans);">Cover the processing fee so 100% reaches {recipient}</span>
+			</label>
+		</div>
+
+		<!-- Live impact display — updates as donor changes amount or fee toggle -->
+		<div id="donation-impact" class="mb-5 p-3 rounded-lg" style="background-color: #fef2f2; border: 1px solid #ffc0cb; font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.5; display: none;">
+			<p style="margin:0; color: var(--color-ink);">
+				<span style="color: var(--color-muted);">You'll give</span>
+				<strong id="impact-gross" style="color: var(--color-ink);">$0</strong>.
+				<span style="color: var(--color-muted);">{recipient} receives</span>
+				<strong id="impact-net" style="color: var(--color-brand);">$0</strong><span id="impact-suffix" style="color: var(--color-muted);">.</span>
+			</p>
+		</div>
+
+		<button type="button" id="donation-continue"
+			class="w-full px-6 py-3.5 rounded-lg text-base font-semibold transition-opacity hover:opacity-90"
+			style="background-color: var(--color-brand); color: #ffffff; font-family: var(--font-sans);">
+			Continue to payment
+		</button>
+
+		<p class="mt-3 text-center text-xs" style="font-family: var(--font-sans); color: var(--color-muted);">🔒 Secure &middot; Tax-deductible &middot; Spirit Media Charities 501(c)(3)</p>
+
+		<p id="donation-form-error" style="display: none; margin-top: 12px; padding: 8px 12px; background-color: #fee; color: #c00; border-radius: 8px; font-family: var(--font-sans); font-size: 0.875rem;"></p>
+	</div>
+
+	<!-- STEP 2: embedded Stripe Checkout mounts here — donor pays inline -->
+	<div id="donation-step-stripe" style="display: none;">
+		<div class="flex items-center justify-between mb-4">
+			<p id="donation-summary-line" class="text-sm" style="color: var(--color-muted); font-family: var(--font-sans);"></p>
+			<button type="button" id="donation-back" class="text-sm" style="color: var(--color-brand); font-family: var(--font-sans);">&larr; Edit</button>
+		</div>
+		<div id="donation-stripe-mount"></div>
+	</div>
+
+	<!-- STEP 3: success state (rendered when ?session_id=... is in URL on return) -->
+	<div id="donation-step-success" style="display: none; text-align: center; padding: 16px;">
+		<p style="font-size: 3rem;">💛</p>
+		<h2 class="text-2xl md:text-3xl font-light leading-tight mb-3" style="font-family: var(--font-serif); color: var(--color-ink);">
+			Thank you.
+		</h2>
+		<p class="leading-relaxed" style="font-family: var(--font-sans); color: var(--color-muted);">
+			Your gift was received. A receipt is on its way to your inbox.
+		</p>
+		<p class="leading-relaxed mt-2" style="font-family: var(--font-sans); color: var(--color-muted);">
+			Thank you for supporting {recipient}.
+		</p>
+		<button type="button" id="donation-make-another"
+			class="mt-6 inline-flex px-6 py-3 rounded-lg text-sm font-semibold transition-opacity hover:opacity-90"
+			style="background-color: var(--color-brand); color: #ffffff; font-family: var(--font-sans);">
+			Make another gift
+		</button>
+	</div>
+</div>
+
+<style>
+	.donation-form {
+		--color-surface: #ffffff;
+		--color-surface-low: #f5f5f5;
+		--color-outline-variant: #e6e7e8;
+		--color-muted: #4a4a4a;
+		--color-brand: #c2000e;
+		--font-sans: "Montserrat", sans-serif;
+		--font-serif: "Urbanist", sans-serif;
+		text-align: left;
+	}
+	.frequency-btn {
+		background-color: var(--color-surface-low);
+		color: var(--color-muted);
+		border: 1px solid var(--color-outline-variant);
+	}
+	.frequency-btn[data-active="true"] {
+		background-color: var(--color-brand);
+		color: #ffffff;
+		border-color: var(--color-brand);
+	}
+	.amount-btn {
+		background-color: var(--color-surface-low);
+		color: var(--color-ink);
+		border: 1px solid var(--color-outline-variant);
+	}
+	.amount-btn[data-active="true"] {
+		background-color: var(--color-brand);
+		color: #ffffff;
+		border-color: var(--color-brand);
+	}
+</style>
+
+<script>
+	// `/pure` so merely importing this does NOT auto-load js.stripe.com on page
+	// load (the default entry warms Stripe.js eagerly).
+	// Stripe.js now loads only when loadStripe() is called on the donate click.
+	import { loadStripe } from '@stripe/stripe-js/pure';
+
+	// Publishable key — public, safe in source. Live key for production donations.
+	const STRIPE_PK = 'pk_live_51MX6GXIZWVjKTV59eSCSw9DGhLjLGYx5B50VVmErOooiJgLKM9rGLYt5toXa6d4aize8TJe4t3QAp7NJW7GPEOTp00mAjvGWgf';
+	const TOOLS_API = 'https://tools-api.spiritmediapublishing.com';
+	// Stripe nonprofit rate: 2.2% + $0.30 per transaction. (Amex runs higher,
+	// but the card brand isn't known until inside Stripe Checkout, so the
+	// pre-payment "cover the fee" estimate uses the standard NPO rate.)
+	const FEE_RATE = 0.022;
+	const FEE_FIXED_CENTS = 30;
+
+	let stripePromise: Promise<any> | null = null;
+	let checkoutInstance: any = null;
+	let selectedAmountDollars = 0;
+	let frequency: 'one_time' | 'recurring' = 'recurring';
+
+	function fmt(c: number) {
+		return `$${(c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 })}`;
+	}
+
+	function getCurrentAmountCents(): number {
+		const activeBtn = document.querySelector('.amount-btn[data-active="true"]') as HTMLElement | null;
+		if (activeBtn?.dataset.amount === 'custom') {
+			const input = document.getElementById('custom-amount-input') as HTMLInputElement | null;
+			const dollars = parseInt(input?.value || '0', 10);
+			return Number.isFinite(dollars) && dollars > 0 ? dollars * 100 : 0;
+		}
+		return selectedAmountDollars * 100;
+	}
+
+	function updateImpact() {
+		const impact = document.getElementById('donation-impact');
+		const grossEl = document.getElementById('impact-gross');
+		const netEl = document.getElementById('impact-net');
+		const suffixEl = document.getElementById('impact-suffix');
+		if (!impact || !grossEl || !netEl || !suffixEl) return;
+
+		const intendedCents = getCurrentAmountCents();
+		if (!intendedCents) {
+			impact.style.display = 'none';
+			return;
+		}
+
+		const coverFees = (document.getElementById('donor-cover-fees') as HTMLInputElement | null)?.checked ?? true;
+
+		let grossCents: number;
+		let netCents: number;
+		if (coverFees) {
+			// Donor covers fees — gross up so the recipient gets the full intended amount
+			grossCents = Math.round((intendedCents + FEE_FIXED_CENTS) / (1 - FEE_RATE));
+			netCents = intendedCents;
+		} else {
+			// Donor pays the chosen amount; the recipient gets it minus fee
+			grossCents = intendedCents;
+			netCents = Math.max(0, intendedCents - Math.round(intendedCents * FEE_RATE) - FEE_FIXED_CENTS);
+		}
+
+		grossEl.textContent = fmt(grossCents);
+		netEl.textContent = fmt(netCents);
+		suffixEl.textContent = coverFees
+			? ' — the full amount, no fees taken out.'
+			: ' after the processing fee.';
+		impact.style.display = '';
+	}
+
+	function init() {
+		const root = document.getElementById('donation-form-root');
+		if (!root) return;
+		if ((root as any)._initted) return;
+		(root as any)._initted = true;
+
+		// Frequency toggle
+		root.querySelectorAll<HTMLButtonElement>('.frequency-btn').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				root.querySelectorAll<HTMLButtonElement>('.frequency-btn').forEach((b) => (b.dataset.active = 'false'));
+				btn.dataset.active = 'true';
+				frequency = (btn.dataset.frequency as any) || 'recurring';
+				updateImpact();
+			});
+		});
+
+		// Amount selection
+		root.querySelectorAll<HTMLButtonElement>('.amount-btn').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				root.querySelectorAll<HTMLButtonElement>('.amount-btn').forEach((b) => (b.dataset.active = 'false'));
+				btn.dataset.active = 'true';
+				const v = btn.dataset.amount || '';
+				const customRow = document.getElementById('custom-amount-row');
+				if (v === 'custom') {
+					if (customRow) customRow.style.display = '';
+					selectedAmountDollars = 0;
+					(document.getElementById('custom-amount-input') as HTMLInputElement)?.focus();
+				} else {
+					if (customRow) customRow.style.display = 'none';
+					selectedAmountDollars = parseInt(v, 10) || 0;
+				}
+				updateImpact();
+			});
+		});
+
+		// Custom amount input — update impact live as donor types
+		(document.getElementById('custom-amount-input') as HTMLInputElement)?.addEventListener('input', updateImpact);
+
+		// Cover-fees toggle — update impact live
+		(document.getElementById('donor-cover-fees') as HTMLInputElement)?.addEventListener('change', updateImpact);
+
+		// Continue → Stripe
+		document.getElementById('donation-continue')?.addEventListener('click', onContinue);
+		document.getElementById('donation-back')?.addEventListener('click', () => {
+			document.getElementById('donation-step-stripe')!.style.display = 'none';
+			document.getElementById('donation-step-form')!.style.display = '';
+			if (checkoutInstance) {
+				try { checkoutInstance.destroy(); } catch {}
+				checkoutInstance = null;
+			}
+		});
+		document.getElementById('donation-make-another')?.addEventListener('click', () => {
+			// Clear ?session_id from URL and reset form
+			const url = new URL(window.location.href);
+			url.searchParams.delete('session_id');
+			window.history.replaceState({}, '', url.toString());
+			document.getElementById('donation-step-success')!.style.display = 'none';
+			document.getElementById('donation-step-form')!.style.display = '';
+		});
+
+		// On load — if a ?amount= or ?freq= param is set (e.g. from
+		// a shared link), pre-select the
+		// amount tier and frequency before the donor lifts a finger.
+		(() => {
+			const p = new URLSearchParams(window.location.search);
+			const amountParam = p.get('amount');
+			const freqParam = p.get('freq'); // 'one_time' | 'recurring'
+			if (freqParam === 'recurring' || freqParam === 'one_time') {
+				const btn = document.querySelector(`.frequency-btn[data-frequency="${freqParam}"]`) as HTMLElement | null;
+				btn?.click();
+			}
+			if (amountParam) {
+				const n = parseInt(amountParam, 10);
+				if (Number.isFinite(n) && n > 0) {
+					// Match a preset button if one exists; otherwise drop into Custom.
+					const preset = document.querySelector(`.amount-btn[data-amount="${n}"]`) as HTMLElement | null;
+					if (preset) {
+						preset.click();
+					} else {
+						const customBtn = document.querySelector('.amount-btn[data-amount="custom"]') as HTMLElement | null;
+						customBtn?.click();
+						const customInput = document.getElementById('custom-amount-input') as HTMLInputElement | null;
+						if (customInput) customInput.value = String(n);
+					}
+				}
+			}
+		})();
+
+		// On load — if returning from Stripe with session_id, show success state
+		const params = new URLSearchParams(window.location.search);
+		if (params.get('session_id')) {
+			document.getElementById('donation-step-form')!.style.display = 'none';
+			document.getElementById('donation-step-success')!.style.display = '';
+			// Trigger an immediate progress refresh so totals reflect new donation
+			window.dispatchEvent(new Event('donations:refresh'));
+			setTimeout(() => {
+				// Scroll the donation form into view so the thank-you is centered
+				root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			}, 50);
+		}
+	}
+
+	async function onContinue() {
+		const errEl = document.getElementById('donation-form-error')!;
+		errEl.style.display = 'none';
+
+		// Resolve amount
+		const customInput = document.getElementById('custom-amount-input') as HTMLInputElement | null;
+		let dollars = selectedAmountDollars;
+		if (customInput && customInput.parentElement?.parentElement?.parentElement?.style.display !== 'none' && (document.querySelector('.amount-btn[data-active="true"]') as HTMLElement)?.dataset.amount === 'custom') {
+			dollars = parseInt(customInput.value || '0', 10);
+		}
+		if (!dollars || dollars < 1) {
+			errEl.textContent = 'Please choose or enter an amount.';
+			errEl.style.display = '';
+			return;
+		}
+		if (dollars > 10000) {
+			errEl.textContent = 'For gifts above $10,000, please call (888) 800-3744.';
+			errEl.style.display = '';
+			return;
+		}
+
+		const coverFees = (document.getElementById('donor-cover-fees') as HTMLInputElement).checked;
+
+		// If donor opts to cover fees, gross up the amount so net = chosen amount.
+		// Stripe nonprofit rate: 2.2% + $0.30 (FEE_RATE / FEE_FIXED_CENTS above).
+		let amountCents = dollars * 100;
+		let feeCoveredCents = 0;
+		if (coverFees) {
+			const gross = Math.round((amountCents + FEE_FIXED_CENTS) / (1 - FEE_RATE));
+			feeCoveredCents = gross - amountCents;
+			amountCents = gross;
+		}
+
+		// Move to step 2
+		document.getElementById('donation-step-form')!.style.display = 'none';
+		document.getElementById('donation-step-stripe')!.style.display = '';
+		const summary = document.getElementById('donation-summary-line')!;
+		summary.textContent = `${frequency === 'recurring' ? 'Monthly' : 'One-time'}: $${(amountCents/100).toFixed(2)}`;
+
+		// Create Checkout Session
+		try {
+			const res = await fetch(`${TOOLS_API}/api/donations/checkout`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					campaign: (document.getElementById('donation-form-root') as HTMLElement).dataset.campaign,
+					amount_cents: amountCents,
+					is_recurring: frequency === 'recurring',
+					// Name and email are collected once, by Stripe Checkout (Kevin 2026-10-13: the
+					// easiest form possible); the webhook reads them back from the session.
+					// No public supporter feed any more (Kevin 2026-10-13) — gifts are never listed.
+					public_name: '',
+					public_message: '',
+					is_public: false,
+					cover_fees: coverFees,
+					fee_covered_cents: feeCoveredCents,
+				}),
+			});
+			const data = await res.json();
+			if (!res.ok || !data.client_secret) {
+				throw new Error(data.error || 'Could not start checkout');
+			}
+
+			if (!stripePromise) stripePromise = loadStripe(STRIPE_PK);
+			const stripe = await stripePromise;
+			if (!stripe) throw new Error('Stripe failed to load');
+
+			// Stripe.js v9 renamed initEmbeddedCheckout → createEmbeddedCheckoutPage.
+			// Same options ({clientSecret}) and same returned instance (.mount(selector)).
+			checkoutInstance = await stripe.createEmbeddedCheckoutPage({
+				clientSecret: data.client_secret,
+			});
+			checkoutInstance.mount('#donation-stripe-mount');
+		} catch (e: any) {
+			document.getElementById('donation-step-stripe')!.style.display = 'none';
+			document.getElementById('donation-step-form')!.style.display = '';
+			errEl.textContent = e?.message || 'Something went wrong starting checkout. Please try again.';
+			errEl.style.display = '';
+		}
+	}
+
+	document.addEventListener('astro:page-load', init);
+	if (document.readyState !== 'loading') init();
+</script>

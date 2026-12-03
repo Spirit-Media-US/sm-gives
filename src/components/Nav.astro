@@ -1,18 +1,31 @@
 ---
+interface Props {
+	/** 'white': show the white-text logo while the page's first section (a dark hero) is under the nav,
+	 *  then the standard logo once it scrolls away. Omit for the standard nav (every other page). */
+	logoVariant?: "white";
+}
+const { logoVariant } = Astro.props;
 const currentPath = Astro.url.pathname;
 const links = [
-	{ label: 'About', href: '/#about' },
-	{ label: 'Give', href: '/give' },
-	{ label: 'Blogs', href: '/blog' },
+	{ label: "About", href: "/#about" },
+	{ label: "Give", href: "/give" },
+	{ label: "Blogs", href: "/blog" },
 ];
 ---
 
 <header class="sticky top-0 left-0 right-0 z-50" style="background: rgba(10, 10, 10, 0.28); backdrop-filter: blur(4px);">
 	<div class="mx-auto flex items-center justify-between px-5" style="max-width: 1300px; padding: 20px 0;">
 		<!-- Logo -->
+		{logoVariant === 'white' ? (
+			<a href="/" class="flex items-center">
+				<img id="nav-logo-white" src="https://cdn.sanity.io/images/6iqqd83h/production/4bd005ab22b54f55abfb14b6eda6b0a568fe0e8b-250x62.webp" alt="SM Gives" width="161" height="40" style="height: 40px; width: auto;" decoding="async" />
+				<img id="nav-logo-dark" src="https://cdn.sanity.io/images/6iqqd83h/production/39ebed6f22528f218129e9d3b4437e99fde707c0-1024x239.png?w=320&fm=webp&q=85" alt="SM Gives" width="171" height="40" style="height: 40px; width: auto; display: none;" decoding="async" />
+			</a>
+		) : (
 		<a href="/" class="flex items-center">
 			<img src="https://cdn.sanity.io/images/6iqqd83h/production/39ebed6f22528f218129e9d3b4437e99fde707c0-1024x239.png?w=320&fm=webp&q=85" alt="SM Gives" width="171" height="40" style="height: 40px; width: auto;" decoding="async" />
 		</a>
+		)}
 
 		<!-- Desktop nav -->
 		<nav class="hidden md:flex items-center" style="gap: 30px;">
@@ -58,8 +71,26 @@ const links = [
 			<a href="/give" class="btn-primary text-center mt-2">Give Now</a>
 		</nav>
 	</div>
-</header>
-
+</header>{logoVariant === 'white' && (
+	<script is:inline>
+	document.addEventListener('DOMContentLoaded', function () {
+		// White logo while the dark hero (first <main> section) is under the nav; standard logo after.
+		var w = document.getElementById('nav-logo-white');
+		var d = document.getElementById('nav-logo-dark');
+		var hero = document.querySelector('main section');
+		var header = w && w.closest('header');
+		if (!w || !d || !hero || !header) return;
+		function update() {
+			var overHero = hero.getBoundingClientRect().bottom > header.offsetHeight;
+			w.style.display = overHero ? '' : 'none';
+			d.style.display = overHero ? 'none' : '';
+		}
+		window.addEventListener('scroll', update, { passive: true });
+		window.addEventListener('resize', update);
+		update();
+	});
+	</script>
+)}
 <script>
 const btn = document.getElementById('mobile-menu-btn');
 const menu = document.getElementById('mobile-menu');
