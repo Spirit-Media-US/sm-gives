@@ -47,7 +47,8 @@ const helps = [
 	<main id="main-content">
 
 		<!-- Hero -->
-		<section class="relative w-full flex items-center justify-center overflow-hidden min-h-[420px] md:min-h-[65vh]" style="background: #000;">
+		<!-- Pulled up under the sticky nav (same -105px as the home hero) so the nav sits over the dark photo -->
+		<section class="relative w-full flex items-center justify-center overflow-hidden min-h-[420px] md:min-h-[65vh]" style="margin-top: -105px; padding-top: 105px; background: #000;">
 			<!-- Stock photo: Mark Milbert / Pexels (Pexels License), high school baseball game. Image in Sanity, not git. -->
 			<picture>
 				<source media="(max-width: 767px)" srcset="https://cdn.sanity.io/images/6iqqd83h/production/cec4cfb3641fa9c52c3a76fd951dd439fd5c0ba5-800x1000.webp" width="800" height="1000" type="image/webp" />
