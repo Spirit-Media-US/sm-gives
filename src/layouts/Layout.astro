@@ -1,24 +1,27 @@
 ---
-import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
-import '../styles/global.css';
+import Footer from "../components/Footer.astro";
+import Nav from "../components/Nav.astro";
+import "../styles/global.css";
 
 interface Props {
 	title: string;
 	description?: string;
 	canonicalURL?: string;
 	ogImage?: string;
+	/** 'white' = white-text nav logo while a dark hero sits under the nav (/wibl). Default: unchanged. */
+	navLogoVariant?: "white";
 }
 
 const {
 	title,
-	description = 'SM Gives is a 501(c)(3) nonprofit empowering people to serve and sharing life giving resources with high need populations.',
+	description = "SM Gives is a 501(c)(3) nonprofit empowering people to serve and sharing life giving resources with high need populations.",
 	canonicalURL = Astro.url.href,
-	ogImage = '/og-default.jpg',
+	ogImage = "/og-default.jpg",
+	navLogoVariant,
 } = Astro.props;
 
-const siteName = 'SM Gives';
-const ogImageURL = ogImage.startsWith('http')
+const siteName = "SM Gives";
+const ogImageURL = ogImage.startsWith("http")
 	? ogImage
 	: new URL(ogImage, Astro.site ?? Astro.url).href;
 ---
@@ -146,7 +149,7 @@ const ogImageURL = ogImage.startsWith('http')
 		<slot name="head" />
 	</head>
 	<body class="font-sans bg-white text-ink antialiased">
-		<Nav />
+		<Nav logoVariant={navLogoVariant} />
 		<slot />
 		<Footer />
 
