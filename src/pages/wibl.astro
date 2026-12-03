@@ -3,8 +3,9 @@ import DonationForm from "../components/DonationForm.astro";
 // WIBL — Wake Instructional Baseball League fundraising page.
 // Kevin 2026-12-03 (decisions L3756): "a set up landing page on smgives.org with
 // donation form using sm charities stripe". Copy is taken from Coach Noah's
-// 2026-12-03 email (kevin:18306); nothing is invented. Items marked [TBD] are
-// waiting on material Noah attached (logo, slogan) or on Kevin.
+// 2026-12-03 email (kevin:18306) and its attachment (logo + slogan "WINNERS WORK.");
+// nothing is invented. Logo lives in Sanity (6iqqd83h). The logo and slogan came from
+// Noah's attachment "WIBL Logo & Slogan.png".
 // The form posts to the shared donations pipeline as campaign "wibl", which must be
 // registered under entity spirit-media-charities in campaigns.json before it can charge.
 import Layout from "../layouts/Layout.astro";
@@ -48,7 +49,7 @@ const helps = [
 				<p class="font-sans font-bold text-off-white uppercase tracking-widest mb-4 hero-reveal" style="font-size: 16px; letter-spacing: 3px;">Wake Instructional Baseball League</p>
 				<h1 class="type-hero text-off-white hero-reveal-delayed">Support WIBL</h1>
 				<p class="font-body text-off-white/80 mt-6 mx-auto hero-reveal-delayed" style="font-size: clamp(16px, 2vw, 20px); line-height: 1.7; max-width: 600px; animation-delay: 1s;">
-					[TBD: WIBL slogan — Noah attached it with the logo]
+					WINNERS WORK.
 				</p>
 				<a href="#give" class="btn-primary mt-8 inline-block" style="background: #fff; color: #c2000e;">Give Now</a>
 			</div>
@@ -57,7 +58,16 @@ const helps = [
 		<!-- About the program -->
 		<section style="background: #fff; padding: clamp(40px, 8vw, 80px) 20px;">
 			<div class="mx-auto" style="max-width: 800px;">
-				<p class="text-center mb-8 font-body text-ink/60" style="font-size: 14px;">[TBD: WIBL logo — upload to Sanity, not git]</p>
+				<img
+					src="https://cdn.sanity.io/images/6iqqd83h/production/40bd0e27d48a57fc40d5f069b3664a32c8a184df-3375x3375.png?w=480&h=480&auto=format"
+					alt="WIBL logo"
+					width="240"
+					height="240"
+					loading="lazy"
+					decoding="async"
+					class="mx-auto mb-10"
+					style="border-radius: 12px;"
+				/>
 				<h2 class="type-section text-ink text-center mb-8" data-animate="fade-up">About the Program</h2>
 				<p class="font-body text-ink mb-5" style="font-size: clamp(16px, 1.8vw, 18px); line-height: 1.7;">
 					WIBL (Wake Instructional Baseball League) is a youth baseball program led by Coach Noah. It focuses on
