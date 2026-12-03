@@ -28,6 +28,8 @@ const helps = [
 	description="Support WIBL (Wake Instructional Baseball League), a youth baseball program, as it raises funds to bring on additional coaches for the season."
 >
 	<Fragment slot="head">
+		<link rel="preload" as="image" type="image/webp" href="https://cdn.sanity.io/images/6iqqd83h/production/cec4cfb3641fa9c52c3a76fd951dd439fd5c0ba5-800x1000.webp" media="(max-width: 767px)" fetchpriority="high" />
+		<link rel="preload" as="image" type="image/webp" href="https://cdn.sanity.io/images/6iqqd83h/production/1859adda4d9a5b384fd0050b69e556f47386e81d-1920x1080.webp" media="(min-width: 768px)" fetchpriority="high" />
 		<script type="application/ld+json" set:html={JSON.stringify({
 			"@context": "https://schema.org",
 			"@type": "DonateAction",
@@ -44,7 +46,13 @@ const helps = [
 	<main id="main-content">
 
 		<!-- Hero -->
-		<section class="relative w-full flex items-center justify-center min-h-[420px] md:min-h-[65vh]" style="background: #c2000e;">
+		<section class="relative w-full flex items-center justify-center overflow-hidden min-h-[420px] md:min-h-[65vh]" style="background: #000;">
+			<!-- Stock photo: Mark Milbert / Pexels (Pexels License), high school baseball game. Image in Sanity, not git. -->
+			<picture>
+				<source media="(max-width: 767px)" srcset="https://cdn.sanity.io/images/6iqqd83h/production/cec4cfb3641fa9c52c3a76fd951dd439fd5c0ba5-800x1000.webp" width="800" height="1000" type="image/webp" />
+				<img src="https://cdn.sanity.io/images/6iqqd83h/production/1859adda4d9a5b384fd0050b69e556f47386e81d-1920x1080.webp" alt="High school baseball batter at the plate during a game" width="1920" height="1080" fetchpriority="high" decoding="sync" class="absolute inset-0 w-full h-full object-cover" style="object-position: center 40%;" />
+			</picture>
+			<div class="absolute inset-0 z-10" style="background: linear-gradient(rgba(0,0,0,0.62), rgba(0,0,0,0.72));" aria-hidden="true"></div>
 			<div class="relative z-20 text-center px-5">
 				<p class="font-sans font-bold text-off-white uppercase tracking-widest mb-4 hero-reveal" style="font-size: 16px; letter-spacing: 3px;">Wake Instructional Baseball League</p>
 				<h1 class="type-hero text-off-white hero-reveal-delayed">Support WIBL</h1>
@@ -96,6 +104,13 @@ const helps = [
 				<ul class="font-body text-ink mx-auto" style="font-size: clamp(16px, 1.8vw, 18px); line-height: 1.8; max-width: 600px; list-style: disc; padding-left: 1.25rem;">
 					{helps.map((h) => <li>{h}</li>)}
 				</ul>
+			</div>
+		</section>
+
+		<!-- Team photo: David Morris / Pexels (Pexels License), high school team. Image in Sanity, not git. -->
+		<section style="background: #000; padding: clamp(40px, 8vw, 80px) 20px 0;">
+			<div class="mx-auto" style="max-width: 1100px;">
+				<img src="https://cdn.sanity.io/images/6iqqd83h/production/d9a312f3f0b498ad646c66abf13e5ec43dfab633-1200x799.webp" alt="High school baseball team meeting on the mound during a game" width="1200" height="799" loading="lazy" decoding="async" class="w-full h-auto" style="border-radius: 12px;" />
 			</div>
 		</section>
 
