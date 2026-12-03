@@ -1,0 +1,105 @@
+---
+import DonationForm from "../components/DonationForm.astro";
+// WIBL — Wake Instructional Baseball League fundraising page.
+// Kevin 2026-12-03 (decisions L3756): "a set up landing page on smgives.org with
+// donation form using sm charities stripe". Copy is taken from Coach Noah's
+// 2026-12-03 email (kevin:18306); nothing is invented. Items marked [TBD] are
+// waiting on material Noah attached (logo, slogan) or on Kevin.
+// The form posts to the shared donations pipeline as campaign "wibl", which must be
+// registered under entity spirit-media-charities in campaigns.json before it can charge.
+import Layout from "../layouts/Layout.astro";
+
+const goals = [
+	{ amount: "$4,000", label: "One additional coach" },
+	{ amount: "$8,000", label: "Two additional coaches" },
+];
+
+const helps = [
+	"Teaching baseball fundamentals and player development",
+	"Running practices and organized workouts",
+	"Managing scrimmages and games",
+	"Setup and breakdown at practices and events",
+];
+---
+
+<Layout
+	title="WIBL Coaching Support — SM Gives"
+	description="Support WIBL (Wake Instructional Baseball League), a youth baseball program, as it raises funds to bring on additional coaches for the season."
+>
+	<Fragment slot="head">
+		<script type="application/ld+json" set:html={JSON.stringify({
+			"@context": "https://schema.org",
+			"@type": "DonateAction",
+			"name": "Support WIBL Coaching",
+			"url": "https://smgives.org/wibl",
+			"recipient": {
+				"@type": "NonprofitOrganization",
+				"name": "Spirit Media Charities",
+				"alternateName": "SM Gives"
+			}
+		})}></script>
+	</Fragment>
+
+	<main id="main-content">
+
+		<!-- Hero -->
+		<section class="relative w-full flex items-center justify-center min-h-[420px] md:min-h-[65vh]" style="background: #c2000e;">
+			<div class="relative z-20 text-center px-5">
+				<p class="font-sans font-bold text-off-white uppercase tracking-widest mb-4 hero-reveal" style="font-size: 16px; letter-spacing: 3px;">Wake Instructional Baseball League</p>
+				<h1 class="type-hero text-off-white hero-reveal-delayed">Support WIBL</h1>
+				<p class="font-body text-off-white/80 mt-6 mx-auto hero-reveal-delayed" style="font-size: clamp(16px, 2vw, 20px); line-height: 1.7; max-width: 600px; animation-delay: 1s;">
+					[TBD: WIBL slogan — Noah attached it with the logo]
+				</p>
+				<a href="#give" class="btn-primary mt-8 inline-block" style="background: #fff; color: #c2000e;">Give Now</a>
+			</div>
+		</section>
+
+		<!-- About the program -->
+		<section style="background: #fff; padding: clamp(40px, 8vw, 80px) 20px;">
+			<div class="mx-auto" style="max-width: 800px;">
+				<p class="text-center mb-8 font-body text-ink/60" style="font-size: 14px;">[TBD: WIBL logo — upload to Sanity, not git]</p>
+				<h2 class="type-section text-ink text-center mb-8" data-animate="fade-up">About the Program</h2>
+				<p class="font-body text-ink mb-5" style="font-size: clamp(16px, 1.8vw, 18px); line-height: 1.7;">
+					WIBL (Wake Instructional Baseball League) is a youth baseball program led by Coach Noah. It focuses on
+					offseason player development and continues into the spring season with games, practices, and ongoing
+					instruction.
+				</p>
+				<p class="font-body text-ink" style="font-size: clamp(16px, 1.8vw, 18px); line-height: 1.7;">
+					WIBL is raising funds to bring on additional coaching support for the season.
+				</p>
+			</div>
+		</section>
+
+		<!-- What your gift funds -->
+		<section style="background: #ffc0cb; padding: clamp(40px, 8vw, 80px) 20px;">
+			<div class="mx-auto" style="max-width: 900px;">
+				<h2 class="type-section text-ink text-center mb-10" data-animate="fade-up">What Your Gift Funds</h2>
+				<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+					{goals.map((g) => (
+						<div class="text-center p-8" style="background: #fff; border-radius: 12px;">
+							<p class="font-sans font-bold" style="color: #c2000e; font-size: clamp(32px, 5vw, 48px);">{g.amount}</p>
+							<p class="font-body text-ink mt-2" style="font-size: 18px;">{g.label}</p>
+						</div>
+					))}
+				</div>
+				<p class="font-sans font-bold text-ink uppercase mb-4 text-center" style="font-size: 16px; letter-spacing: 2px;">The additional coaches will help with</p>
+				<ul class="font-body text-ink mx-auto" style="font-size: clamp(16px, 1.8vw, 18px); line-height: 1.8; max-width: 600px; list-style: disc; padding-left: 1.25rem;">
+					{helps.map((h) => <li>{h}</li>)}
+				</ul>
+			</div>
+		</section>
+
+		<!-- Donation form -->
+		<section id="give" style="background: #000; padding: clamp(40px, 8vw, 80px) 20px;">
+			<div class="mx-auto" style="max-width: 560px;">
+				<h2 class="type-section text-off-white text-center mb-8" data-animate="fade-up">Give to WIBL</h2>
+				<DonationForm campaign="wibl" recipient="WIBL" />
+				<p class="font-body text-off-white/70 text-center mt-6" style="font-size: 15px; line-height: 1.6;">
+					WIBL partners with Spirit Media Charities (SM Gives), a 501(c)(3) nonprofit, for fundraising while it
+					works toward its own 501(c)(3) status. Gifts are tax deductible as allowed by the IRS.
+				</p>
+			</div>
+		</section>
+
+	</main>
+</Layout>
