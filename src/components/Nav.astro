@@ -73,7 +73,7 @@ const links = [
 	</div>
 </header>{logoVariant === 'white' && (
 	<script is:inline>
-	(function () {
+	document.addEventListener('DOMContentLoaded', function () {
 		// White logo while the dark hero (first <main> section) is under the nav; standard logo after.
 		var w = document.getElementById('nav-logo-white');
 		var d = document.getElementById('nav-logo-dark');
@@ -88,7 +88,7 @@ const links = [
 		window.addEventListener('scroll', update, { passive: true });
 		window.addEventListener('resize', update);
 		update();
-	})();
+	});
 	</script>
 )}
 <script>
