@@ -1,61 +1,74 @@
 ---
-import RelatedPosts from '../../components/RelatedPosts.astro';
-import ShareBar from '../../components/ShareBar.astro';
-import Layout from '../../layouts/Layout.astro';
-import { sanityClient, urlFor } from '../../lib/sanity.ts';
+import RelatedPosts from "../../components/RelatedPosts.astro";
+import ShareBar from "../../components/ShareBar.astro";
+import Layout from "../../layouts/Layout.astro";
+import { sanityClient, urlFor } from "../../lib/sanity.ts";
 
 export async function getStaticPaths() {
-  const posts = await sanityClient.fetch(`*[_type == "blogPost"] { "slug": slug.current }`);
-  return posts.map((p: any) => ({ params: { slug: p.slug } }));
+	const posts = await sanityClient.fetch(
+		`*[_type == "blogPost"] { "slug": slug.current }`,
+	);
+	return posts.map((p: any) => ({ params: { slug: p.slug } }));
 }
 
 const { slug } = Astro.params;
 
-const post = await sanityClient.fetch(`*[_type == "blogPost" && slug.current == $slug][0]`, { slug });
+const post = await sanityClient.fetch(
+	`*[_type == "blogPost" && slug.current == $slug][0]`,
+	{ slug },
+);
 
 if (!post) {
-  return Astro.redirect('/blog');
+	return Astro.redirect("/blog");
 }
 
 function renderPortableText(blocks: any[]): string {
-  if (!Array.isArray(blocks)) return '';
-  return blocks
-    .map((block: any) => {
-      if (!block) return '';
-      if (block._type === 'image' && block.asset) {
-        const imgUrl = urlFor(block).width(800).format('webp').url();
-        return `<figure class="my-8"><img src="${imgUrl}" alt="${block.alt || ''}" class="w-full rounded-xl" />${block.alt ? `<figcaption class="text-center text-sm text-stone-500 mt-2">${block.alt}</figcaption>` : ''}</figure>`;
-      }
-      if (block._type !== 'block') return '';
-      const children = Array.isArray(block.children) ? block.children : [];
-      const rawText = children.map((c: any) => c?.text || '').join('');
-      if (/^\{[\w]+\}\s*[—–-]\s*\{[\w]+\}$/.test(rawText.trim())) return '';
-      const textContent = children
-        .map((child: any) => {
-          if (!child) return '';
-          let text = child.text || '';
-          const marks = Array.isArray(child.marks) ? child.marks : [];
-          if (marks.includes('strong')) text = `<strong>${text}</strong>`;
-          if (marks.includes('em')) text = `<em>${text}</em>`;
-          return text;
-        })
-        .join('');
-      const style = block.style || 'normal';
-      if (style === 'h2') return `<h2 class="font-heading text-2xl font-bold text-ink-soft mt-12 mb-4">${textContent}</h2>`;
-      if (style === 'h3') return `<h3 class="font-heading text-xl font-bold text-ink-soft mt-8 mb-3">${textContent}</h3>`;
-      return `<p class="type-body-lg text-stone-700 leading-relaxed mb-4">${textContent}</p>`;
-    })
-    .join('');
+	if (!Array.isArray(blocks)) return "";
+	return blocks
+		.map((block: any) => {
+			if (!block) return "";
+			if (block._type === "image" && block.asset) {
+				const imgUrl = urlFor(block).width(800).format("webp").url();
+				return `<figure class="my-8"><img src="${imgUrl}" alt="${block.alt || ""}" class="w-full rounded-xl" />${block.alt ? `<figcaption class="text-center text-sm text-stone-500 mt-2">${block.alt}</figcaption>` : ""}</figure>`;
+			}
+			if (block._type !== "block") return "";
+			const children = Array.isArray(block.children) ? block.children : [];
+			const rawText = children.map((c: any) => c?.text || "").join("");
+			if (/^\{[\w]+\}\s*[—–-]\s*\{[\w]+\}$/.test(rawText.trim())) return "";
+			const textContent = children
+				.map((child: any) => {
+					if (!child) return "";
+					let text = child.text || "";
+					const marks = Array.isArray(child.marks) ? child.marks : [];
+					if (marks.includes("strong")) text = `<strong>${text}</strong>`;
+					if (marks.includes("em")) text = `<em>${text}</em>`;
+					return text;
+				})
+				.join("");
+			const style = block.style || "normal";
+			if (style === "h2")
+				return `<h2 class="font-heading text-2xl font-bold text-ink-soft mt-12 mb-4">${textContent}</h2>`;
+			if (style === "h3")
+				return `<h3 class="font-heading text-xl font-bold text-ink-soft mt-8 mb-3">${textContent}</h3>`;
+			return `<p class="type-body-lg text-stone-700 leading-relaxed mb-4">${textContent}</p>`;
+		})
+		.join("");
 }
 
 const formatDate = (dateString: string) => {
-  const date = new Date(dateString);
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+	const date = new Date(dateString);
+	return date.toLocaleDateString("en-US", {
+		year: "numeric",
+		month: "long",
+		day: "numeric",
+	});
 };
 
 const publishDate = formatDate(post.publishDate);
-const heroImage = post.heroImage ? urlFor(post.heroImage).width(1200).format('webp').url() : '/blog-default.jpg';
-const author = post.author || 'SM Gives';
+const heroImage = post.heroImage
+	? urlFor(post.heroImage).width(1200).format("webp").url()
+	: "/blog-default.jpg";
+const author = post.author || "SM Gives";
 const tags = post.tags || [];
 const bodyHtml = renderPortableText(post.body);
 ---
@@ -120,7 +133,7 @@ const bodyHtml = renderPortableText(post.body);
     )}
 
     <section class="bg-white px-6 py-10 lg:px-8 lg:py-16">
-      <div class="mx-auto max-w-3xl prose prose-stone max-w-none">
+      <div class="mx-auto max-w-3xl prose prose-stone">
         <div set:html={bodyHtml} class="space-y-4" />
       </div>
     </section>
